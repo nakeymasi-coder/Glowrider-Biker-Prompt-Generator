@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Glowrider Biker Prompt Generator</title>
+<style>
+:root{
+  --blue:#123BFF;
+  --blue2:#061A8A;
+  --gold:#FFD56A;
+  --gold2:#B97918;
+  --pink:#FF33C7;
+  --black:#05050A;
+  --panel:rgba(10,12,26,.86);
+  --line:rgba(255,213,106,.35);
+  --text:#fff7df;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 20% 10%, rgba(18,59,255,.55), transparent 28%),
+    radial-gradient(circle at 80% 20%, rgba(255,51,199,.35), transparent 25%),
+    radial-gradient(circle at 50% 85%, rgba(255,213,106,.25), transparent 35%),
+    linear-gradient(135deg,#02030a,#08091b 45%,#05050A);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body:before{
+  content:"";
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:50px 50px;
+  pointer-events:none;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:22px}
+.hero{
+  border:1px solid var(--line);
+  border-radius:28px;
+  padding:28px;
+  background:linear-gradient(145deg,rgba(18,59,255,.18),rgba(0,0,0,.75),rgba(255,213,106,.12));
+  box-shadow:0 0 40px rgba(18,59,255,.25), inset 0 0 30px rgba(255,213,106,.08);
+  position:relative;
+  overflow:hidden;
+}
+.hero:after{
+  content:"🏍️";
+  position:absolute;
+  right:25px; top:20px;
+  font-size:90px;
+  opacity:.15;
+  filter:drop-shadow(0 0 20px var(--gold));
+}
+h1{
+  margin:0 0 6px;
+  font-size:clamp(34px,5vw,72px);
+  line-height:.95;
+  color:white;
+  text-transform:uppercase;
+  letter-spacing:-2px;
+  text-shadow:0 0 16px var(--blue),0 0 28px var(--gold);
+}
+.subtitle{font-size:18px;max-width:850px;color:#ffeeb8}
+.marquee{
+  margin-top:18px;
+  overflow:hidden;
+  border:1px solid rgba(255,213,106,.45);
+  border-radius:999px;
+  background:rgba(0,0,0,.45);
+}
+.marquee span{
+  display:inline-block;
+  white-space:nowrap;
+  padding:10px 0;
+  animation:scroll 22s linear infinite;
+  color:var(--gold);
+  font-weight:800;
+}
+@keyframes scroll{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:18px;margin-top:18px}
+.card{
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:18px;
+  background:var(--panel);
+  box-shadow:0 0 25px rgba(0,0,0,.35);
+}
+.card h2,.card h3{margin:0 0 12px;color:var(--gold)}
+label{display:block;margin:12px 0 6px;font-weight:800;color:#fff}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  border-radius:14px;
+  border:1px solid rgba(255,213,106,.45);
+  background:#080918;
+  color:white;
+  outline:none;
+}
+textarea{min-height:74px;resize:vertical}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tab{
+  border:1px solid rgba(255,213,106,.45);
+  border-radius:999px;
+  padding:10px 14px;
+  background:rgba(18,59,255,.15);
+  color:white;
+  cursor:pointer;
+  font-weight:800;
+}
+.tab.active{
+  background:linear-gradient(135deg,var(--blue),var(--gold2));
+  box-shadow:0 0 18px rgba(255,213,106,.35);
+}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.full{grid-column:1/-1}
+.gender-hidden{display:none!important}
+.field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px}
+.field-head label{margin:0}
+.lock-btn{padding:7px 10px;border-radius:999px;font-size:12px;line-height:1;background:linear-gradient(135deg,#111827,#05050A);color:#fff;border:1px solid rgba(255,213,106,.45);box-shadow:0 0 10px rgba(255,213,106,.12)}
+.lock-btn.locked{background:linear-gradient(135deg,var(--gold),#fff1ad,var(--gold2));color:#05050A;box-shadow:0 0 18px rgba(255,213,106,.45)}
+.category-card.locked-category{border-color:rgba(255,213,106,.85);box-shadow:0 0 18px rgba(255,213,106,.16);background:rgba(255,213,106,.045)}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{
+  border:0;
+  border-radius:16px;
+  padding:13px 18px;
+  cursor:pointer;
+  font-weight:900;
+  color:#06060a;
+  background:linear-gradient(135deg,var(--gold),#fff1ad,var(--gold2));
+  box-shadow:0 0 16px rgba(255,213,106,.28);
+}
+button.secondary{background:linear-gradient(135deg,#fff,var(--blue));color:white}
+button.dark{background:linear-gradient(135deg,#111827,#05050A);color:white;border:1px solid var(--line)}
+.output{
+  white-space:pre-wrap;
+  min-height:260px;
+  padding:18px;
+  border-radius:18px;
+  background:#03040c;
+  border:1px solid rgba(255,213,106,.45);
+  color:#fff8d9;
+  line-height:1.45;
+  box-shadow:inset 0 0 22px rgba(18,59,255,.15);
+}
+.small{font-size:12px;color:#d9c98a}
+.buttons button{transition:.18s transform,.18s box-shadow}.buttons button:hover{transform:translateY(-1px);box-shadow:0 0 24px rgba(255,213,106,.42)}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr}}
+
+/* --- GLAM UPGRADE SUITE: added without removing original generator --- */
+.upgrade-stack{display:grid;gap:18px;margin-top:18px}
+.upgrade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.upgrade-grid{grid-template-columns:1fr}}
+.mode-row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}.chip{border:1px solid rgba(255,213,106,.45);border-radius:999px;padding:9px 12px;background:rgba(18,59,255,.18);color:#fff;cursor:pointer;font-weight:800;user-select:none}.chip.active{background:linear-gradient(135deg,var(--blue),var(--pink));box-shadow:0 0 18px rgba(255,51,199,.34)}
+.mini-output{white-space:pre-wrap;min-height:150px;padding:14px;border-radius:16px;background:#03040c;border:1px solid rgba(255,213,106,.35);color:#fff8d9;line-height:1.42;margin-top:10px}.mini-output.smallbox{min-height:92px}.range-row{display:grid;grid-template-columns:160px 1fr 55px;gap:10px;align-items:center;margin:12px 0}.range-row input{padding:0}.side-scroll{position:fixed;right:16px;bottom:24px;z-index:99;display:flex;flex-direction:column;gap:10px}.side-scroll button{width:48px;height:48px;border-radius:50%;padding:0;color:#05050A}.footer-glam{text-align:center;margin:22px 0 4px;color:var(--gold);font-weight:900;text-transform:lowercase}.history-item{border:1px solid rgba(255,213,106,.25);border-radius:14px;padding:12px;margin:10px 0;background:rgba(255,255,255,.035);white-space:pre-wrap}.quality-pass{color:#85ffb1;font-weight:900}.quality-warn{color:#ffd56a;font-weight:900}
+.preset-bar{margin:14px 0;padding:14px;border:1px solid rgba(255,213,106,.35);border-radius:18px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 18px rgba(18,59,255,.12)}.preset-bar .preset-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.preset-note{margin-top:8px;color:#ffeeb8;font-size:12px}.preset-badge{display:inline-block;margin-left:8px;padding:4px 8px;border-radius:999px;background:rgba(255,51,199,.16);border:1px solid rgba(255,51,199,.35);color:#fff;font-size:12px}
+
+/* --- NEXT-LEVEL BIKER UPGRADES: added without removing existing features --- */
+.chrome-spark{position:fixed;inset:auto;pointer-events:none;z-index:1;opacity:.55;filter:drop-shadow(0 0 12px var(--gold));animation:floatChrome 9s ease-in-out infinite}
+.chrome-spark.s1{left:4%;top:18%;font-size:28px}.chrome-spark.s2{right:6%;top:35%;font-size:34px;animation-delay:1.4s}.chrome-spark.s3{left:8%;bottom:14%;font-size:24px;animation-delay:2.2s}.chrome-spark.s4{right:12%;bottom:20%;font-size:30px;animation-delay:3.1s}
+@keyframes floatChrome{0%,100%{transform:translateY(0) rotate(0deg);opacity:.25}50%{transform:translateY(-22px) rotate(9deg);opacity:.85}}
+.next-panel{padding:18px;border-radius:24px;background:linear-gradient(145deg,rgba(5,7,20,.92),rgba(18,12,38,.82));border:1px solid rgba(255,213,106,.28);box-shadow:inset 0 0 22px rgba(18,59,255,.13),0 0 24px rgba(255,51,199,.08)}
+.next-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.next-title{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:950;color:white;text-transform:uppercase;letter-spacing:.4px}.next-title .icon{font-size:22px;filter:drop-shadow(0 0 10px var(--gold))}.next-sub{margin-top:4px;color:#ffeeb8;font-size:12px;font-weight:700}.next-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.next-card{padding:14px;border-radius:20px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.11);box-shadow:inset 0 0 18px rgba(255,255,255,.03)}.next-card.wide{grid-column:1/-1}.next-card label.section-label{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#ffb6ef;text-transform:uppercase;letter-spacing:.3px}.toggle-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.toggle-chip{border:1px solid rgba(255,213,106,.38);border-radius:14px;padding:10px 11px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(0,0,0,.22));color:#fff;cursor:pointer;font-weight:900;user-select:none;line-height:1.15;text-align:center;transition:.16s transform,.16s border,.16s box-shadow,.16s background}.toggle-chip:hover{transform:translateY(-1px);border-color:rgba(255,213,106,.75);box-shadow:0 0 14px rgba(255,213,106,.14)}.toggle-chip.active{background:linear-gradient(135deg,var(--gold),#fff1ad,var(--gold2));color:#05050A;box-shadow:0 0 18px rgba(255,213,106,.38);border-color:rgba(255,241,173,.95)}
+.next-btn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.next-btn-grid button{width:100%;padding:11px 12px;border-radius:14px}.next-card .range-row{grid-template-columns:90px 1fr 48px;margin:10px 0 12px}.file-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.file-row input[type=file]{padding:10px;background:#080918}.sound-toggle{display:flex;align-items:center;gap:10px;margin:10px 0 0;color:#ffeeb8}.sound-toggle input{width:auto}.next-tip{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(255,213,106,.08);border:1px solid rgba(255,213,106,.24);color:#ffeeb8;font-weight:800;font-size:13px}
+@media(max-width:900px){.next-grid,.file-row,.toggle-line,.next-btn-grid{grid-template-columns:1fr}.next-head{align-items:flex-start;flex-direction:column}}
+
+</style>
+</head>
+<body>
+<div class="chrome-spark s1">✦</div><div class="chrome-spark s2">🏍️</div><div class="chrome-spark s3">✧</div><div class="chrome-spark s4">⚡</div>
+<div class="wrap">
+  <section class="hero">
+    <h1>Glowrider Biker Prompt Generator</h1>
+    <div class="subtitle">Premium motorcycle, biker club, glowing bike, rider poster, event flyer, tribute, and custom biker prompt generator.</div>
+    <div class="marquee"><span>✨ Neon Bikes • Glowing Tires • Biker Clubs • Female Baddie Riders • Event Flyers • Memorial Rides • Custom Group Text • Luxury Poster Prompts ✨</span></div>
+  </section>
+
+  <div class="grid">
+    <aside class="card">
+      <h2>Custom Club Identity</h2>
+      <label>Biker Group / Club Name</label><input id="clubName" placeholder="Example: Glowriders MC">
+      <label>Rider Name</label><input id="riderName" placeholder="Example: Glam">
+      <label>Club Motto / Slogan</label><input id="motto" placeholder="Example: Ride Loud. Shine Brighter.">
+      <label>Patch Text</label><input id="patchText" placeholder="Example: Blessed Rider">
+      <label>City / State</label><input id="cityState" placeholder="Example: Atlanta, GA">
+      <label>Social Handle / Website</label><input id="handle" placeholder="@yourbrand">
+      <p class="small">Leave anything blank and it won’t show in the final prompt. No ugly empty lines. Period.</p>
+    </aside>
+
+    <main class="card">
+      <div class="tabs" id="tabs"></div>
+      <div class="preset-bar">
+        <div class="preset-row">
+          <div>
+            <label>25 Shock-Me Biker Presets <span class="preset-badge">new</span></label>
+            <select id="presetSelect"><option value="">Choose a biker preset...</option></select>
+          </div>
+          <button class="secondary" onclick="applySelectedPreset()">Apply Preset</button>
+        </div>
+        <div class="preset-note">Presets respect locked categories, gender-lock logic, and ethnicity controls.</div>
+      </div>
+
+
+      <div class="preset-bar next-panel">
+        <div class="next-head">
+          <div>
+            <div class="next-title"><span class="icon">🏍️</span> Next-Level Biker Controls <span class="preset-badge">upgrade</span></div>
+            <div class="next-sub">Compact pro tools for merch, mockups, coloring pages, preset control, and wild biker energy.</div>
+          </div>
+        </div>
+        <div class="next-grid">
+          <div class="next-card">
+            <label class="section-label">✨ Coloring Page Mode</label>
+            <div class="toggle-line compact-only" id="finishModeChips"></div>
+          </div>
+          <div class="next-card">
+            <label class="section-label">⚡ Wild / Extreme Mode</label>
+            <div class="range-row"><b>Shock</b><input type="range" id="wildLevel" min="0" max="100" value="35" oninput="syncWildLevel()"><span id="wildLevelVal">35%</span></div>
+            <label class="sound-toggle"><input type="checkbox" id="bikerSound" onchange="playBikerSound()"> Biker sound effect on Generate</label>
+          </div>
+          <div class="next-tip">👑 Toggle Coloring Page Mode only when you want bold black-and-white printable biker line art.</div>
+        </div>
+      </div>
+      <div class="controls" id="controls"></div>
+      <div class="buttons">
+        <button onclick="generatePrompt()">Generate Image Prompt</button>
+        <button class="secondary" onclick="randomizeTab()">Randomize This Tab</button>
+        <button class="dark" onclick="copyPrompt()">Copy Prompt</button>
+        <button class="dark" onclick="clearAll()">Clear</button>
+        <button onclick="savePrompt()">Save Prompt</button>
+        <button onclick="generateThreeVariations()">3 More Variations</button>
+      </div>
+      <h3 style="margin-top:18px;">Prompt Output</h3>
+      <div class="output" id="output">Choose a tab, pick your options, then generate your biker prompt.</div>
+    </main>
+  </div>
+</div>
+
+  <section class="upgrade-stack">
+    <div class="card">
+      <h2>Glam Upgrade Suite</h2>
+      <p class="small">These sections use the same selected biker options above. Nothing from the original generator was removed.</p>
+      <div class="buttons">
+        <button onclick="savePrompt()">Save Prompt</button>
+        <button onclick="generateThreeVariations()">3 More Variations</button>
+        <button onclick="qualityCheck()">Prompt Quality Checker</button>
+      </div>
+      <div class="mini-output smallbox" id="qualityOutput">Quality checker results will show here.</div>
+    </div>
+
+    <div class="upgrade-grid">
+      <div class="card">
+        <h2>8-Second Animated Video Script</h2>
+        <div class="buttons"><button onclick="generateVideoScript8()">Generate 8-Second Script</button><button class="dark" onclick="copyBox('videoScriptOutput')">Copy Video Script</button></div>
+        <div class="mini-output" id="videoScriptOutput">Generate your main biker prompt first, then create a short animated video script from it.</div>
+      </div>
+      <div class="card">
+        <h2>Modified Prompt</h2>
+        <div class="buttons"><button onclick="generateModifiedBox()">Generate Modified Prompt</button><button class="dark" onclick="copyBox('modifiedOutput')">Copy Modified</button></div>
+        <div class="mini-output" id="modifiedOutput">Your cleaner, tighter modified prompt will show here.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Suno Music Controls</h2>
+      <label>Genre Selection</label><div class="mode-row" id="genreChips"></div>
+      <label>Style Influence Selection</label><div class="mode-row" id="styleChips"></div>
+      <label>Vocal Type</label><div class="mode-row" id="vocalChips"></div>
+      <div class="range-row"><b>Weirdness</b><input type="range" id="weirdness" min="0" max="100" value="35" oninput="syncSliders()"><span id="weirdnessVal">35%</span></div>
+      <div class="range-row"><b>Style Influence</b><input type="range" id="styleInfluence" min="0" max="100" value="55" oninput="syncSliders()"><span id="styleInfluenceVal">55%</span></div>
+      <div class="range-row"><b>Audio Influence</b><input type="range" id="audioInfluence" min="0" max="100" value="45" oninput="syncSliders()"><span id="audioInfluenceVal">45%</span></div>
+      <div class="buttons"><button onclick="generateSunoSuite()">Generate Suno Suite</button></div>
+      <div class="upgrade-grid">
+        <div><h3>Jingle</h3><button class="dark" onclick="copyBox('sunoJingle')">Copy Jingle</button><div class="mini-output" id="sunoJingle"></div></div>
+        <div><h3>30-Second Song</h3><button class="dark" onclick="copyBox('suno30')">Copy 30-Second</button><div class="mini-output" id="suno30"></div></div>
+        <div><h3>1-Minute Song</h3><button class="dark" onclick="copyBox('suno60')">Copy 1-Minute</button><div class="mini-output" id="suno60"></div></div>
+        <div><h3>Suggested Suno Settings</h3><button class="dark" onclick="copyBox('sunoSettings')">Copy Settings</button><div class="mini-output" id="sunoSettings"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Marketing Content Suite</h2>
+      <div class="buttons"><button onclick="generateMarketingSuite()">Generate Marketing Suite</button></div>
+      <div class="upgrade-grid" id="marketingGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Custom GPT Instructions</h2>
+      <div class="buttons"><button onclick="generateGPTSuite()">Generate Custom GPT Suite</button></div>
+      <h3>Custom GPT Instructions</h3><button class="dark" onclick="copyBox('gptInstructions')">Copy Instructions</button><div class="mini-output" id="gptInstructions"></div>
+      <h3>Starter Questions</h3><button class="dark" onclick="copyBox('gptStarters')">Copy Starters</button><div class="mini-output smallbox" id="gptStarters"></div>
+      <h3>Knowledge</h3><button class="dark" onclick="copyBox('gptKnowledge')">Copy Knowledge</button><div class="mini-output" id="gptKnowledge"></div>
+    </div>
+
+    <details class="card">
+      <summary><b>Prompt History</b></summary>
+      <div id="promptHistory"><p class="small">Saved prompts will appear here.</p></div>
+    </details>
+
+    <div class="footer-glam">all rights reserved by glamorousgrammyglowup</div>
+  </section>
+  <div class="side-scroll"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button><button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})">↓</button></div>
+
+
+<script>
+const genderUpgradeFields = {
+  riderGender:["None","Biker Chic","Biker Dude","Biker Couple","Biker Crew"],
+  riderEthnicity:["None","African American / Black","Afro-Caribbean","Afro-Latina / Afro-Latino","Arab / Middle Eastern","Biracial / Multiracial","Caribbean","Central Asian","East Asian","Indigenous / Native American","Latina / Latino / Latinx","Mediterranean","Melanesian","Mixed Black and Asian","Mixed Black and Latina","Native Hawaiian / Pacific Islander","North African","South Asian","Southeast Asian","West African","White / European"],
+  riderBuild:["None","Average biker build","Athletic biker build","Big-and-tall biker dude","Curvy biker chic","Full-figured biker chic","Plus-size biker baddie","Rugged mature biker dude","Strong broad-shouldered biker dude","Voluptuous biker queen"],
+  womenOutfit:["None","All-black leather baddie fit","Corset biker outfit","Cropped moto jacket","Denim shorts and biker boots","Full glam riding suit","Luxury streetwear baddie fit","Patch vest over fitted top","Rhinestone leather jacket","Royal blue and gold biker set"],
+  menOutfit:["None","Black leather jacket and jeans","Club vest over black tee","Denim vest biker look","Faith-based biker outfit","Full armored riding suit","Luxury streetwear rider fit","Old-school biker look","Rugged flannel and leather vest","Royal blue and gold biker jacket"],
+  womenGlam:["None","Bold lashes with glossy lips","Diamond hoops and long nails","Glam makeup with smoky eyes","Gold chains and acrylic nails","Luxury blowout with soft edges","Red lip with winged liner","Rhinestone helmet and hoops","Sleek ponytail with baby hairs","Soft glam with glowing skin"],
+  menGrooming:["None","Bald head with sunglasses","Clean shave with sharp jawline","Full beard and chain necklace","Goatee with biker shades","Gray beard mature rider","Low fade with leather gloves","Salt-and-pepper beard","Tatted arms with rings","Trim beard with rugged stare"],
+  womenAccessories:["None","Butterfly jewelry","Custom pink helmet","Diamond hoops","Gold chains","Leather gloves","Long acrylic nails","Luxury handbag","Oversized sunglasses","Rhinestone helmet"],
+  menAccessories:["None","Black riding gloves","Biker chain wallet","Chrome helmet","Club patch vest","Cross necklace","Dark sunglasses","Leather boots","Rings and wrist cuffs","Skull bandana"]
+};
+const femaleOnlyKeys = ["womenOutfit","womenGlam","womenAccessories"];
+const maleOnlyKeys = ["menOutfit","menGrooming","menAccessories"];
+const coupleCrewGenders = ["Biker Couple","Biker Crew"];
+
+const tabs = {
+"Biker Portraits":{
+  intro:"Create a premium biker portrait with cinematic power, glowing motorcycle energy, and confident rider styling.",
+  fields:{
+    riderType:["None","Female solo rider","Male solo rider","Plus-size baddie biker","Luxury street rider","Veteran biker","Helmet-off rider","Tattooed rider","Faith-based rider","Dark rebel rider","Boss biker queen"],
+    motorcycle:["None","Harley cruiser","Sport bike","Chopper","Bobber","Cafe racer","Touring motorcycle","Trike","Can-Am Spyder","Lowrider motorcycle","Electric motorcycle","Gold chrome custom bike","Royal blue glowing motorcycle","Pink neon baddie bike","Blackout luxury bike"],
+    glow:["None","Royal blue underglow","Gold tire glow","Pink neon wheel rings","Purple smoke glow","Red flame glow","White angel halo glow","Electric lightning glow","Green cyber glow","Chrome sparkle glow"],
+    outfit:["None","Black leather jacket","Rhinestone biker jacket","Club vest","Cropped moto jacket","Luxury streetwear","Full riding suit","Denim vest","Gold chain outfit","Custom patch jacket"],
+    pose:["None","Leaning beside bike","Sitting on motorcycle","Standing with helmet","One boot on pedal","Riding toward camera","Arms crossed power pose","Looking over shoulder","Helmet tucked under arm"],
+    background:["None","Neon city street","Rainy asphalt road","Gas station at midnight","Luxury garage","Desert highway","Graffiti wall","Mountain road","Bridge at sunset","Smoke-filled biker lot"],
+    camera:["None","Low-angle power shot","Full-body editorial","Close-up portrait","Side profile bike shot","Front wheel hero angle","Cinematic street view"],
+    artStyle:["None","Hyper-realistic 8K","Semi-realistic stylized","3D glossy illustration","Airbrushed biker art","Dark luxury realism","Neon street realism"]
+  }
+},
+"Motorcycle Club Flyers":{
+  intro:"Create a bold biker club event flyer with custom text, glowing bikes, strong typography, and street-ready promo energy.",
+  fields:{
+    eventType:["None","Bike night","Charity ride","Club anniversary","Birthday ride","Open ride","Vendor event","Memorial ride","Ladies ride","Blessing of the bikes","Street meet"],
+    flyerLayout:["None","Big headline top","Bike centered with riders behind","Club patch center","Split flyer layout","Magazine cover layout","Dark luxury flyer","Neon event poster","Bold bottom banner"],
+    motorcycle:["None","Harley lineup","Sport bike lineup","Mixed motorcycle crew","Trike crew","Custom glowing bikes","Chrome cruisers","Lowrider bike lineup","All-female bike crew"],
+    glow:["None","Royal blue and gold glow","Pink and gold glow","Red flame glow","Purple neon glow","White angel glow","Electric blue lightning","Chrome sparkle glow"],
+    textStyle:["None","Gold foil bold text","Chrome 3D text","Neon sign typography","Graffiti street text","Luxury serif text","Patch embroidery text","Flame text"],
+    background:["None","Clubhouse parking lot","Neon alley","Downtown street","Biker bar exterior","Open highway","Large rally crowd","Garage with smoke","Bridge meetup"],
+    mood:["None","Powerful","Respectful","Luxury","Street takeover","Faith-filled","Celebration","Memorial tribute","Boss energy"],
+    customDetails:["CUSTOM","Add vendors, sponsors, DJ, food trucks, ticket info, or special instructions"]
+  }
+},
+"Custom Bike Ads":{
+  intro:"Create a high-end motorcycle ad prompt focused on glowing bike details, chrome, luxury lighting, and product-style presentation.",
+  fields:{
+    bikeType:["None","Luxury cruiser","Sport bike","Chopper","Bobber","Cafe racer","Touring bike","Electric motorcycle","Drag bike","Lowrider bike","Monster wheel bike","Royal blue custom bike","Gold-plated custom bike"],
+    bikeFinish:["None","Gloss black","Royal blue chrome","Gold chrome","Rose gold chrome","Matte black","Candy red","Pearl white","Oil slick iridescent","Holographic chrome","Carbon fiber"],
+    glow:["None","Underglow only","Glowing tires","LED wheel rings","Headlight halo","Exhaust flame glow","Neon body lines","Lightning wrapped frame","Sparkle chrome highlights"],
+    showcase:["None","Luxury showroom","Marble pedestal","Glass display case","Rainy street reflection","Smoke studio scene","Billboard campaign","Motorcycle magazine ad","Garage reveal"],
+    camera:["None","Front hero angle","Side profile","Rear tire close-up","Engine close-up","Handlebar close-up","Low-angle monster shot","Rolling motion shot"],
+    typography:["None","No text","Luxury product ad text","Bold biker brand text","Chrome headline","Minimal premium label","Big sale poster"],
+    effects:["None","Diamond sparkles","Volumetric beams","Wet reflections","Smoke clouds","Lens flare","Golden dust","Neon haze","Fire embers"],
+    customBike:["CUSTOM","Describe the exact dream motorcycle"]
+  }
+},
+"Biker Couple Posters":{
+  intro:"Create a biker couple poster with matching energy, glowing motorcycles, romance, loyalty, and cinematic street style.",
+  fields:{
+    coupleType:["None","Power couple riders","Married biker couple","Anniversary riders","Matching leather couple","Street luxury couple","Faith-based couple","Dark rebel couple","Royal blue gold couple"],
+    bikes:["None","Matching cruisers","Matching sport bikes","His and hers custom bikes","One shared motorcycle","Two glowing bikes crossing lights","Trike plus cruiser","Gold and blue bikes"],
+    pose:["None","Standing back-to-back","Holding helmets","Sitting on bikes side by side","Riding together","Leaning on one motorcycle","Forehead touch with bikes behind","Walking through smoke"],
+    outfit:["None","Matching leather jackets","Club vests","Royal blue and gold outfits","All black biker glam","Luxury streetwear","Denim and leather","Helmet and glove styling"],
+    glow:["None","Heart-shaped neon glow","Gold loyalty glow","Royal blue underglow","Pink romantic neon","Purple moonlight glow","Red flame glow","White angel glow"],
+    background:["None","Rainy city street","Desert sunset road","Bridge at night","Biker garage","Luxury mansion driveway","Neon gas station","Open highway"],
+    textStyle:["None","Anniversary poster","Ride or die quote","Club couple flyer","Luxury love poster","Bold chrome names","Faith and love typography"],
+    customLoveText:["CUSTOM","Custom couple quote or names"]
+  }
+},
+"Female Biker Baddies":{
+  intro:"Create a glowing female biker baddie image with plus-size glam options, luxury bike energy, confidence, curves, and bold styling.",
+  fields:{
+    bodyStyle:["None","Plus-size biker queen","Full-figured hourglass rider","Thick thighs glam biker","Curvy luxury rider","Voluptuous street baddie","Confident mature biker woman","All-female biker crew"],
+    motorcycle:["None","Royal blue gold cruiser","Pink chrome motorcycle","Black and gold chopper","Neon sport bike","Luxury lowrider bike","Glowing trike","Crystal chrome bike","Butterfly detailed bike"],
+    outfit:["None","Rhinestone leather jacket","Cropped moto jacket","Corset biker outfit","Club vest with patches","Royal blue latex biker set","Gold chain streetwear","Denim shorts and boots","Full glam riding suit"],
+    hair:["None","Long loose waves","High ponytail","Braids","Curly glam hair","Sleek bob","Big volume curls","Pixie cut","Half-up glam style","Color-streak biker hair"],
+    accessories:["None","Diamond hoops","Gold chains","Oversized sunglasses","Custom helmet","Long acrylic nails","Butterfly jewelry","Leather gloves","Luxury handbag","Biker boots"],
+    glow:["None","Royal blue and gold glow","Pink baddie neon","Purple sparkle glow","Diamond tire glow","Butterfly light trails","Angel wing glow","Fire and chrome glow"],
+    pose:["None","Sitting on motorcycle","Standing beside bike","One leg forward power pose","Helmet under arm","Leaning on handlebars","Walking through smoke","Looking over shoulder"],
+    background:["None","Neon city street","Luxury garage","Graffiti wall","Rainy street","Cloud runway","Biker rally","Penthouse driveway","Rose garden street"]
+  }
+},
+"Memorial Ride Posters":{
+  intro:"Create a respectful memorial ride poster with glowing bikes, angelic light, tribute text, and honor-focused composition.",
+  fields:{
+    tributeStyle:["None","Angel wings tribute","Road to heaven","Candlelight biker memorial","Clouds and motorcycle silhouette","Gold halo tribute","Blue heaven glow","Sunset highway remembrance"],
+    motorcycle:["None","Glowing empty motorcycle","Motorcycle silhouette","Favorite bike tribute","Chrome cruiser","Harley-style tribute bike","Bike with helmet on seat","Bike with roses"],
+    symbols:["None","Angel wings","Candles","Doves","Roses","Cross","Heavenly clouds","Golden halo","Photo frame area","Sparkle light beam"],
+    textStyle:["None","In loving memory","Ride in paradise","Forever riding with us","Gone but never forgotten","Heaven gained a rider","Custom memorial message"],
+    colors:["None","Blue and gold","White and gold","Black and silver","Purple and gold","Sunset orange","Heavenly white glow","Red rose tribute"],
+    background:["None","Open highway sunset","Cloud road","Quiet biker garage","Church parking lot","Bridge at dusk","Mountain road","Candlelit scene"],
+    layout:["None","Portrait tribute poster","Flyer with date and location","Photo-frame center layout","Bike large at bottom","Angel wings behind bike","Text on glowing sky"],
+    customMemorial:["CUSTOM","Name, dates, ride location, and tribute note"]
+  }
+},
+"Event Flyers":{
+  intro:"Create a complete biker event flyer for social media, print promo, club announcements, and themed ride events.",
+  fields:{
+    eventTheme:["None","Bike night","Ladies bike night","Glow ride","Charity ride","Birthday bash","Vendor market","Club anniversary","Father’s Day ride","Summer street rally","Back to school ride"],
+    headlineStyle:["None","Huge gold headline","Chrome block headline","Neon pink headline","Royal blue glowing headline","Graffiti headline","Patch-style headline","Flame headline"],
+    layout:["None","Text top bike bottom","Bike center event details around","Two-column flyer","Luxury flyer layout","Street poster layout","Social media square promo","Vertical story flyer"],
+    motorcycle:["None","One hero bike","Bike lineup","All-female rider lineup","Mixed club riders","Trikes and cruisers","Sport bike crew","Lowrider motorcycle crew"],
+    glow:["None","Royal blue glow","Gold glow","Pink neon glow","Purple club glow","Red flame glow","Green laser glow","Multi-color LED glow"],
+    background:["None","Downtown night street","Clubhouse","Biker bar","Parking lot meetup","Outdoor rally","Luxury garage","Highway overlook","Neon gas station"],
+    flyerDetails:["None","Add DJ section","Add vendors section","Add food trucks section","Add donation info","Add RSVP section","Add sponsor line","Add admission price"],
+    customEvent:["CUSTOM","Event date, time, address, ticket info, host name"]
+  }
+}
+};
+
+let currentTab = Object.keys(tabs)[0];
+
+function makeOptions(arr){
+  return arr.map(x => `<option value="${x}">${x}</option>`).join("");
+}
+function initTabs(){
+  const box=document.getElementById("tabs");
+  box.innerHTML = Object.keys(tabs).map(t=>`<button class="tab ${t===currentTab?'active':''}" onclick="setTab('${t}')">${t}</button>`).join("");
+}
+function setTab(t){
+  currentTab=t;
+  initTabs();
+  renderControls();
+  const out=document.getElementById("output");
+  if(out) out.textContent="Choose options, then generate your prompt.";
+}
+
+const bikerPresets = [
+  {name:"Blue Heaven Memorial Ride", tab:"Memorial Ride Posters", values:{riderGender:"Biker Crew", riderEthnicity:"African American / Black", riderBuild:"Average biker build", tributeStyle:"Blue heaven glow", motorcycle:"Motorcycle silhouette", symbols:"Photo frame area", textStyle:"In loving memory", colors:"Heavenly white glow", background:"Mountain road", layout:"Photo-frame center layout", menOutfit:"Faith-based biker outfit", womenOutfit:"Royal blue and gold biker set", glow:"White angel halo glow"}},
+  {name:"Gold Chrome Queen Takeover", tab:"Female Biker Baddies", values:{riderGender:"Biker Chic", riderEthnicity:"Afro-Latina / Afro-Latino", riderBuild:"Plus-size biker baddie", bodyStyle:"Voluptuous street baddie", motorcycle:"Royal blue gold cruiser", outfit:"Rhinestone leather jacket", womenOutfit:"Rhinestone leather jacket", womenGlam:"Bold lashes with glossy lips", womenAccessories:"Gold chains", hair:"High ponytail", glow:"Royal blue and gold glow", pose:"One leg forward power pose", background:"Luxury garage"}},
+  {name:"Midnight Rebel Biker Dude", tab:"Biker Portraits", values:{riderGender:"Biker Dude", riderEthnicity:"Caribbean", riderBuild:"Rugged mature biker dude", riderType:"Dark rebel rider", motorcycle:"Blackout luxury bike", menOutfit:"Rugged flannel and leather vest", menGrooming:"Salt-and-pepper beard", menAccessories:"Dark sunglasses", glow:"Red flame glow", pose:"Arms crossed power pose", background:"Gas station at midnight", camera:"Low-angle power shot", artStyle:"Dark luxury realism"}},
+  {name:"Ride or Die Neon Couple", tab:"Biker Couple Posters", values:{riderGender:"Biker Couple", riderEthnicity:"Biracial / Multiracial", riderBuild:"Athletic biker build", coupleType:"Power couple riders", bikes:"His and hers custom bikes", pose:"Forehead touch with bikes behind", outfit:"Luxury streetwear", womenOutfit:"Luxury streetwear baddie fit", menOutfit:"Luxury streetwear rider fit", glow:"Pink romantic neon", background:"Rainy city street", textStyle:"Ride or die quote"}},
+  {name:"Ladies Night Glow Ride", tab:"Event Flyers", values:{riderGender:"Biker Chic", riderEthnicity:"Mixed Black and Latina", riderBuild:"Full-figured biker chic", eventTheme:"Ladies bike night", headlineStyle:"Neon pink headline", layout:"Vertical story flyer", motorcycle:"All-female rider lineup", womenOutfit:"Cropped moto jacket", womenGlam:"Soft glam with glowing skin", womenAccessories:"Rhinestone helmet", glow:"Pink neon glow", background:"Downtown night street", flyerDetails:"Add RSVP section"}},
+  {name:"Blessed Rider Sunday Chrome", tab:"Biker Portraits", values:{riderGender:"Biker Dude", riderEthnicity:"West African", riderBuild:"Strong broad-shouldered biker dude", riderType:"Faith-based rider", motorcycle:"Gold chrome custom bike", menOutfit:"Faith-based biker outfit", menGrooming:"Full beard and chain necklace", menAccessories:"Cross necklace", glow:"White angel halo glow", pose:"Standing with helmet", background:"Bridge at sunset", camera:"Full-body editorial", artStyle:"Hyper-realistic 8K"}},
+  {name:"Pink Chrome Baddie Boss", tab:"Female Biker Baddies", values:{riderGender:"Biker Chic", riderEthnicity:"African American / Black", riderBuild:"Voluptuous biker queen", bodyStyle:"Plus-size biker queen", motorcycle:"Pink chrome motorcycle", outfit:"Corset biker outfit", womenOutfit:"Corset biker outfit", womenGlam:"Glam makeup with smoky eyes", womenAccessories:"Diamond hoops", hair:"Long loose waves", glow:"Pink baddie neon", pose:"Sitting on motorcycle", background:"Penthouse driveway"}},
+  {name:"Storm Road Club Flyer", tab:"Motorcycle Club Flyers", values:{riderGender:"Biker Crew", riderEthnicity:"Latina / Latino / Latinx", riderBuild:"Average biker build", eventType:"Open ride", flyerLayout:"Dark luxury flyer", motorcycle:"Mixed motorcycle crew", menOutfit:"Club vest over black tee", womenOutfit:"Patch vest over fitted top", glow:"Electric blue lightning", textStyle:"Chrome 3D text", background:"Open highway", mood:"Street takeover"}},
+  {name:"Harley Halo Tribute", tab:"Memorial Ride Posters", values:{riderGender:"Biker Crew", riderEthnicity:"Indigenous / Native American", tributeStyle:"Angel wings tribute", motorcycle:"Bike with helmet on seat", symbols:"Angel wings", textStyle:"Ride in paradise", colors:"White and gold", background:"Open highway sunset", layout:"Angel wings behind bike", glow:"White angel halo glow"}},
+  {name:"Luxury Mansion Anniversary Riders", tab:"Biker Couple Posters", values:{riderGender:"Biker Couple", riderEthnicity:"Mediterranean", riderBuild:"Athletic biker build", coupleType:"Anniversary riders", bikes:"Gold and blue bikes", pose:"Leaning on one motorcycle", outfit:"Royal blue and gold outfits", womenOutfit:"Royal blue and gold biker set", menOutfit:"Royal blue and gold biker jacket", glow:"Gold loyalty glow", background:"Luxury mansion driveway", textStyle:"Luxury love poster"}},
+  {name:"Chrome Dragon Bike Ad", tab:"Custom Bike Ads", values:{bikeType:"Chopper", bikeFinish:"Holographic chrome", glow:"Lightning wrapped frame", showcase:"Billboard campaign", camera:"Low-angle monster shot", typography:"Chrome headline", effects:"Fire embers", customBike:"Dragon-scale chrome chopper with glowing blue exhaust tips and gold flame accents"}},
+  {name:"Cyber Trike Street Queen", tab:"Female Biker Baddies", values:{riderGender:"Biker Chic", riderEthnicity:"East Asian", riderBuild:"Curvy biker chic", bodyStyle:"Curvy luxury rider", motorcycle:"Glowing trike", outfit:"Full glam riding suit", womenOutfit:"Full glam riding suit", womenGlam:"Sleek ponytail with baby hairs", womenAccessories:"Oversized sunglasses", hair:"Sleek bob", glow:"Purple sparkle glow", pose:"Leaning on handlebars", background:"Neon city street"}},
+  {name:"Desert Thunder Veteran Rider", tab:"Biker Portraits", values:{riderGender:"Biker Dude", riderEthnicity:"Native Hawaiian / Pacific Islander", riderBuild:"Big-and-tall biker dude", riderType:"Veteran biker", motorcycle:"Harley cruiser", menOutfit:"Old-school biker look", menGrooming:"Gray beard mature rider", menAccessories:"Leather boots", glow:"Gold tire glow", pose:"One boot on pedal", background:"Desert highway", camera:"Side profile bike shot", artStyle:"Semi-realistic stylized"}},
+  {name:"Butterfly Chrome Biker Chic", tab:"Female Biker Baddies", values:{riderGender:"Biker Chic", riderEthnicity:"South Asian", riderBuild:"Full-figured biker chic", bodyStyle:"Full-figured hourglass rider", motorcycle:"Butterfly detailed bike", outfit:"Royal blue latex biker set", womenOutfit:"Royal blue and gold biker set", womenGlam:"Rhinestone helmet and hoops", womenAccessories:"Butterfly jewelry", hair:"Big volume curls", glow:"Butterfly light trails", pose:"Looking over shoulder", background:"Rose garden street"}},
+  {name:"Royal Blue Club Anniversary", tab:"Motorcycle Club Flyers", values:{riderGender:"Biker Crew", riderEthnicity:"Southeast Asian", eventType:"Club anniversary", flyerLayout:"Magazine cover layout", motorcycle:"Custom glowing bikes", glow:"Royal blue and gold glow", textStyle:"Gold foil bold text", background:"Clubhouse parking lot", mood:"Celebration", menAccessories:"Club patch vest", womenAccessories:"Custom pink helmet"}},
+  {name:"Black Ice Sport Bike Ad", tab:"Custom Bike Ads", values:{bikeType:"Sport bike", bikeFinish:"Gloss black", glow:"LED wheel rings", showcase:"Rainy street reflection", camera:"Rolling motion shot", typography:"Luxury product ad text", effects:"Wet reflections", customBike:"Gloss-black sport bike with icy blue LED rings, wet asphalt reflections, and sharp billboard-ready angles"}},
+  {name:"Heaven Gained A Rider", tab:"Memorial Ride Posters", values:{riderGender:"Biker Crew", riderEthnicity:"Afro-Caribbean", tributeStyle:"Road to heaven", motorcycle:"Glowing empty motorcycle", symbols:"Doves", textStyle:"Heaven gained a rider", colors:"Blue and gold", background:"Cloud road", layout:"Text on glowing sky"}},
+  {name:"Graffiti Wall Biker Dude", tab:"Biker Portraits", values:{riderGender:"Biker Dude", riderEthnicity:"Arab / Middle Eastern", riderBuild:"Athletic biker build", riderType:"Tattooed rider", motorcycle:"Lowrider motorcycle", menOutfit:"Denim vest biker look", menGrooming:"Tatted arms with rings", menAccessories:"Biker chain wallet", glow:"Green cyber glow", pose:"Helmet tucked under arm", background:"Graffiti wall", camera:"Cinematic street view", artStyle:"Neon street realism"}},
+  {name:"Vendor Market Moto Glow", tab:"Event Flyers", values:{riderGender:"Biker Crew", eventTheme:"Vendor market", headlineStyle:"Huge gold headline", layout:"Social media square promo", motorcycle:"Bike lineup", glow:"Gold glow", background:"Outdoor rally", flyerDetails:"Add vendors section", textStyle:"Gold foil bold text"}},
+  {name:"Red Flame Rebel Couple", tab:"Biker Couple Posters", values:{riderGender:"Biker Couple", riderEthnicity:"North African", coupleType:"Dark rebel couple", bikes:"Matching sport bikes", pose:"Walking through smoke", outfit:"All black biker glam", womenOutfit:"All-black leather baddie fit", menOutfit:"Black leather jacket and jeans", glow:"Red flame glow", background:"Biker garage", textStyle:"Bold chrome names"}},
+  {name:"Gold-Plated Showroom Beast", tab:"Custom Bike Ads", values:{bikeType:"Gold-plated custom bike", bikeFinish:"Gold chrome", glow:"Sparkle chrome highlights", showcase:"Marble pedestal", camera:"Front hero angle", typography:"Minimal premium label", effects:"Diamond sparkles", customBike:"Gold-plated luxury cruiser on a black marble pedestal with chrome sparkle highlights and premium product-ad polish"}},
+  {name:"Summer Street Rally Heat", tab:"Event Flyers", values:{riderGender:"Biker Crew", eventTheme:"Summer street rally", headlineStyle:"Flame headline", layout:"Street poster layout", motorcycle:"Lowrider motorcycle crew", glow:"Multi-color LED glow", background:"Parking lot meetup", flyerDetails:"Add food trucks section", mood:"Street takeover"}},
+  {name:"Faith And Chrome Couple", tab:"Biker Couple Posters", values:{riderGender:"Biker Couple", riderEthnicity:"Mixed Black and Asian", coupleType:"Faith-based couple", bikes:"One shared motorcycle", pose:"Holding helmets", outfit:"Club vests", womenOutfit:"Patch vest over fitted top", menOutfit:"Faith-based biker outfit", glow:"White angel glow", background:"Bridge at night", textStyle:"Faith and love typography"}},
+  {name:"Electric Lowrider Magazine Cover", tab:"Custom Bike Ads", values:{bikeType:"Lowrider bike", bikeFinish:"Oil slick iridescent", glow:"Neon body lines", showcase:"Motorcycle magazine ad", camera:"Side profile", typography:"Bold biker brand text", effects:"Neon haze", customBike:"Oil-slick lowrider motorcycle with glowing neon body lines, chrome forks, and luxury magazine cover composition"}},
+  {name:"Back To School Charity Ride", tab:"Event Flyers", values:{riderGender:"Biker Crew", riderEthnicity:"Biracial / Multiracial", eventTheme:"Back to school ride", headlineStyle:"Royal blue glowing headline", layout:"Two-column flyer", motorcycle:"Trikes and cruisers", glow:"Royal blue glow", background:"Highway overlook", flyerDetails:"Add donation info", mood:"Faith-filled"}}
+];
+function initPresets(){
+  const sel=document.getElementById('presetSelect');
+  if(!sel) return;
+  sel.innerHTML='<option value="">Choose a biker preset...</option>'+bikerPresets.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+}
+function applySelectedPreset(){
+  const sel=document.getElementById('presetSelect');
+  if(!sel || sel.value==='') return alert('Pick a biker preset first, Glam.');
+  applyPreset(Number(sel.value));
+}
+function setFieldValueRespectLock(key,value){
+  if(isLockedCategory(key)) return;
+  const custom=document.getElementById(key+'Custom');
+  const el=document.getElementById(key);
+  if(el && value!==undefined){
+    const options=[...el.options].map(o=>o.value);
+    if(options.includes(value)){ el.value=value; }
+    else if(custom){ custom.value=value; }
+  } else if(custom && value!==undefined){ custom.value=value; }
+}
+function applyPreset(index){
+  const preset=bikerPresets[index];
+  if(!preset) return;
+  currentTab=preset.tab || currentTab;
+  initTabs();
+  renderControls();
+  Object.entries(preset.values||{}).forEach(([key,value])=>setFieldValueRespectLock(key,value));
+  applyGenderLock();
+  refreshLockUI();
+  generatePrompt();
+  const out=document.getElementById('output');
+  out.textContent = `PRESET APPLIED: ${preset.name}\n\n` + out.textContent;
+}
+
+const lockedCategories = new Set();
+function isLockedCategory(key){ return lockedCategories.has(key); }
+function toggleLock(key, btn){
+  if(lockedCategories.has(key)){ lockedCategories.delete(key); }
+  else{ lockedCategories.add(key); }
+  refreshLockUI();
+}
+function lockButton(key){
+  const locked = lockedCategories.has(key);
+  return `<button type="button" class="lock-btn ${locked?'locked':''}" onclick="toggleLock('${key}', this)">${locked?'🔒 Locked':'🔓 Lock'}</button>`;
+}
+function fieldHead(label,key){
+  return `<div class="field-head"><label>${label}</label>${lockButton(key)}</div>`;
+}
+function refreshLockUI(){
+  document.querySelectorAll('.category-card').forEach(card=>{
+    const key=card.dataset.key;
+    const locked=lockedCategories.has(key);
+    card.classList.toggle('locked-category', locked);
+    const btn=card.querySelector('.lock-btn');
+    if(btn){
+      btn.classList.toggle('locked', locked);
+      btn.textContent = locked ? '🔒 Locked' : '🔓 Lock';
+    }
+  });
+}
+
+function renderControls(){
+  const data=tabs[currentTab].fields;
+  const labels={
+    riderGender:"Rider Gender", riderEthnicity:"Ethnicity / Heritage", riderBuild:"Rider Build / Body Style", womenOutfit:"Women’s Biker Outfit", menOutfit:"Men’s Biker Outfit", womenGlam:"Women’s Glam Styling", menGrooming:"Men’s Grooming / Rugged Details", womenAccessories:"Women’s Accessories", menAccessories:"Men’s Accessories",
+    riderType:"Rider Type", motorcycle:"Motorcycle Type", glow:"Glow Effects", outfit:"Outfit Style", pose:"Pose", background:"Scene / Background", camera:"Camera Angle", artStyle:"Art Style",
+    eventType:"Event Type", flyerLayout:"Flyer Layout", textStyle:"Text Style", mood:"Mood", customDetails:"Custom Flyer Details",
+    bikeType:"Bike Type", bikeFinish:"Bike Finish", showcase:"Showcase Style", typography:"Typography", effects:"Effects", customBike:"Custom Bike Description",
+    coupleType:"Couple Type", bikes:"Bike Setup", customLoveText:"Custom Couple Text",
+    bodyStyle:"Body Style", hair:"Hair / Hairstyle", accessories:"Accessories",
+    tributeStyle:"Tribute Style", symbols:"Memorial Symbols", colors:"Color Theme", layout:"Layout", customMemorial:"Custom Memorial Info",
+    eventTheme:"Event Theme", headlineStyle:"Headline Style", flyerDetails:"Flyer Details", customEvent:"Custom Event Info"
+  };
+  let html=`<div class="full"><h2>${currentTab}</h2><p>${tabs[currentTab].intro}</p></div>`;
+  for(const [key,arr] of Object.entries(genderUpgradeFields)){
+    const label=labels[key]||pretty(key);
+    if(key==="riderEthnicity"){
+      html += `<div class="category-card gender-control full" data-key="${key}">${fieldHead(label,key)}<select id="${key}" onchange="applyGenderLock()">${makeOptions(arr)}</select><textarea id="${key}Custom" placeholder="Custom ethnicity / heritage description. Example: dark-skinned Black biker queen, Afro-Latina biker chic, Indigenous biker dude, mixed heritage rider, etc."></textarea></div>`;
+    }else{
+      html += `<div class="category-card gender-control" data-key="${key}">${fieldHead(label,key)}<select id="${key}" onchange="applyGenderLock()">${makeOptions(arr)}</select></div>`;
+    }
+  }
+  for(const [key,arr] of Object.entries(data)){
+    const label=labels[key]||key;
+    if(arr[0]==="CUSTOM"){
+      html += `<div class="category-card full" data-key="${key}">${fieldHead(label,key)}<textarea id="${key}" placeholder="${arr[1]}"></textarea></div>`;
+    }else{
+      html += `<div class="category-card" data-key="${key}">${fieldHead(label,key)}<select id="${key}">${makeOptions(arr)}</select></div>`;
+    }
+  }
+  html += `<div class="category-card full" data-key="extra">${fieldHead('Extra Custom Instructions','extra')}<textarea id="extra" placeholder="Add anything else: tattoos, roses, club rules, no helmet, specific colors, flyer wording, etc."></textarea></div>`;
+  document.getElementById("controls").innerHTML=html;
+  applyGenderLock();
+  refreshLockUI();
+}
+function applyGenderLock(){
+  const gender=val("riderGender");
+  const hide=(keys)=>keys.forEach(k=>{
+    const wrap=document.querySelector(`[data-key="${k}"]`);
+    const el=document.getElementById(k);
+    if(wrap) wrap.classList.add("gender-hidden");
+    if(el) el.selectedIndex=0;
+  });
+  const show=(keys)=>keys.forEach(k=>{
+    const wrap=document.querySelector(`[data-key="${k}"]`);
+    if(wrap) wrap.classList.remove("gender-hidden");
+  });
+  show([...femaleOnlyKeys,...maleOnlyKeys]);
+  if(gender==="Biker Chic"){ hide(maleOnlyKeys); }
+  if(gender==="Biker Dude"){ hide(femaleOnlyKeys); }
+  if(gender==="None"){ show([...femaleOnlyKeys,...maleOnlyKeys]); }
+  if(coupleCrewGenders.includes(gender)){ show([...femaleOnlyKeys,...maleOnlyKeys]); }
+}
+
+
+function ethnicityLockRules(){
+  const ethnicity=val("riderEthnicity");
+  if(!ethnicity) return "ETHNICITY CONTROL: Do not default the rider to white. If ethnicity is not selected, use a diverse biker character naturally and respectfully.";
+  return `ETHNICITY / HERITAGE LOCK: Depict the rider clearly and respectfully as ${ethnicity}. Keep skin tone, facial features, hair texture, cultural styling cues, and overall representation intentional without stereotypes. Do not default to white.`;
+}
+
+function genderLockRules(){
+  const gender=val("riderGender");
+  if(gender==="Biker Chic") return "STRICT GENDER LOCK: Create a grown feminine biker chic only. Use women’s outfit, women’s glam styling, and women’s accessories only. Do not add male-only grooming, men’s outfits, masculine styling, or gender-swapped features.";
+  if(gender==="Biker Dude") return "STRICT GENDER LOCK: Create a grown masculine biker dude only. Use men’s outfit, men’s grooming, and men’s accessories only. Do not add lashes, makeup, nails, hair gems, women’s outfits, or feminine baddie styling.";
+  if(gender==="Biker Couple") return "STRICT GENDER LOCK: Create a biker couple with one biker chic and one biker dude when both styling sections are selected. Keep women’s styling on the chic and men’s styling on the dude. Do not mix categories across genders.";
+  if(gender==="Biker Crew") return "STRICT GENDER LOCK: Create a biker crew with clear biker chics and biker dudes when selected. Keep each rider’s outfit, grooming, and accessories matched to their gender styling. No crossover styling unless custom instructions request it.";
+  return "GENDER CONTROL: If a rider gender is selected, follow it exactly and do not swap or mix gender styling.";
+}
+
+function val(id){
+  const custom=document.getElementById(id+"Custom");
+  if(custom && custom.value.trim()) return custom.value.trim();
+  const el=document.getElementById(id);
+  if(!el) return "";
+  let v=el.value.trim();
+  if(!v || v==="None") return "";
+  return v;
+}
+function identityLines(){
+  const items=[
+    ["Biker group / club name",val("clubName")],
+    ["Rider name",val("riderName")],
+    ["Club motto / slogan",val("motto")],
+    ["Patch text",val("patchText")],
+    ["City / state",val("cityState")],
+    ["Social handle / website",val("handle")]
+  ].filter(x=>x[1]);
+  return items.length ? "CUSTOM CLUB IDENTITY:\n"+items.map(x=>`${x[0]}: ${x[1]}`).join("\n")+"\n\n" : "";
+}
+function selectedParts(){
+  const data=tabs[currentTab].fields;
+  const parts=[];
+  for(const key of Object.keys(genderUpgradeFields)){
+    const v=val(key);
+    if(v) parts.push(`${pretty(key)}: ${v}`);
+  }
+  for(const key of Object.keys(data)){
+    const v=val(key);
+    if(v) parts.push(`${pretty(key)}: ${v}`);
+  }
+  const extra=val("extra");
+  if(extra) parts.push(`Extra custom instructions: ${extra}`);
+  return parts;
+}
+function selectedDetailsText(){
+  const parts=selectedParts();
+  return parts.length ? parts.join("\n") : "Use creative biker styling with glowing motorcycle energy.";
+}
+function outputPrompt(text){
+  document.getElementById("output").textContent=text;
+}
+function generatePrompt(){
+  const prompt =
+`${identityLines()}PROMPT TYPE: ${currentTab}
+
+${tabs[currentTab].intro}
+
+SELECTED DETAILS:
+${selectedDetailsText()}
+
+${genderLockRules()}
+
+${ethnicityLockRules()}
+
+${nextLevelPromptLines()}QUALITY RULES:
+Create a premium cinematic biker image with a glowing motorcycle, crisp details, powerful composition, realistic reflections, polished lighting, clean readable typography if text is requested. No messy tiny text, no random misspelled words, no unwanted logos, no watermark, no distorted hands, no warped motorcycle wheels.
+
+VISUAL STYLE:
+High-end commercial poster quality, rich contrast, glossy chrome, dramatic smoke, glowing LED bike effects, luxury street energy, sharp focus, professional editorial finish.`;
+  playBikerSound();
+  outputPrompt(prompt);
+}
+function pretty(k){
+  return k.replace(/([A-Z])/g," $1").replace(/^./,c=>c.toUpperCase());
+}
+function randomizeTab(){
+  const selectedGenderEl=document.getElementById("riderGender");
+  if(selectedGenderEl && !isLockedCategory("riderGender")){
+    const genderChoices=genderUpgradeFields.riderGender.filter(x=>x!=="None");
+    selectedGenderEl.value=genderChoices[Math.floor(Math.random()*genderChoices.length)];
+  }
+  applyGenderLock();
+  for(const [key,arr] of Object.entries(genderUpgradeFields)){
+    if(key==="riderGender" || isLockedCategory(key)) continue;
+    const el=document.getElementById(key);
+    const hidden=document.querySelector(`[data-key="${key}"]`)?.classList.contains("gender-hidden");
+    if(el && !hidden){
+      const choices=arr.filter(x=>x!=="None");
+      el.value=choices[Math.floor(Math.random()*choices.length)];
+    }
+  }
+  const data=tabs[currentTab].fields;
+  for(const [key,arr] of Object.entries(data)){
+    if(arr[0]==="CUSTOM" || isLockedCategory(key)) continue;
+    const el=document.getElementById(key);
+    if(el){
+      const choices=arr.filter(x=>x!=="None");
+      el.value=choices[Math.floor(Math.random()*choices.length)];
+    }
+  }
+  generatePrompt();
+}
+async function copyPrompt(){
+  const text=document.getElementById("output").textContent;
+  try{
+    await navigator.clipboard.writeText(text);
+    alert("Prompt copied, Glam!");
+  }catch(e){
+    const area=document.createElement("textarea");
+    area.value=text; document.body.appendChild(area); area.select();
+    document.execCommand("copy"); document.body.removeChild(area);
+    alert("Prompt copied, Glam!");
+  }
+}
+function clearAll(){
+  lockedCategories.clear();
+  document.querySelectorAll("input,textarea").forEach(el=>el.value="");
+  document.querySelectorAll("select").forEach(el=>el.selectedIndex=0);
+  document.querySelectorAll(".toggle-chip.active").forEach(el=>el.classList.remove("active"));
+  if(document.getElementById("wildLevel")){document.getElementById("wildLevel").value=35; syncWildLevel();}
+  applyGenderLock();
+  refreshLockUI();
+  document.getElementById("output").textContent="Cleared. Pick your biker vibe and generate.";
+}
+
+const genreOptions=["Afrobeats","R&B","Pop","Hip-Hop","Jazz","Soul","Gospel","Dancehall","Reggae","Electronic","Lo-fi","Trap","House","Funk","Neo-Soul","Drill","Amapiano","Highlife","Afro-fusion","Classical","Blues","Rock","Indie","Country","Latin","K-Pop","Synthwave"];
+const styleOptions=["Beyoncé-style confidence","SZA-style softness","Rihanna-style edge","Doja Cat-style playfulness","H.E.R.-style soul","Erykah Badu-style earthy soul","Janelle Monáe-style futurism","Solange-style art soul","Megan Thee Stallion-style boss energy","Cardi B-style boldness","FKA Twigs-style ethereal edge","Frank Ocean-style moodiness","The Weeknd-style cinematic night vibe","Billie Eilish-style whisper drama","Tyla-style amapiano glow","Gospel choir lift","Southern rock grit","Blues highway soul"];
+const vocalOptions=["Vocal","Instrumental"];
+function buildChips(id, arr, defaults=[]){const box=document.getElementById(id); if(!box) return; box.innerHTML=arr.map(x=>`<span class="chip ${defaults.includes(x)?'active':''}" onclick="this.classList.toggle('active')">${x}</span>`).join('');}
+function activeChips(id){return [...document.querySelectorAll('#'+id+' .chip.active')].map(x=>x.textContent.trim());}
+function syncSliders(){['weirdness','styleInfluence','audioInfluence'].forEach(id=>{const el=document.getElementById(id), out=document.getElementById(id+'Val'); if(el&&out) out.textContent=el.value+'%';});}
+function mainPromptText(){const out=document.getElementById('output').textContent.trim(); if(out && !out.startsWith('Choose') && !out.startsWith('Cleared')) return out; generatePrompt(); return document.getElementById('output').textContent.trim();}
+async function copyBox(id){const text=document.getElementById(id).textContent.trim(); try{await navigator.clipboard.writeText(text); alert('Copied, Glam!');}catch(e){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();alert('Copied, Glam!');}}
+function generateVideoScript8(){const details=selectedDetailsText(); document.getElementById('videoScriptOutput').textContent=`8-SECOND ANIMATED VIDEO SCRIPT — ${currentTab}\n\n0-2s: Cinematic biker reveal with glowing motorcycle lights, smoke drift, glossy chrome reflections, and a confident hero pose.\n2-4s: Camera pushes in on the strongest details: ${details.replace(/\n/g, '; ')}.\n4-6s: Rider/bike motion moment: engine rumble, light trails, jacket/vest movement, and dramatic street energy.\n6-8s: Final promo frame with clean text space, premium biker attitude, and product-ready finish.\n\nVOICEOVER UNDER 8 SECONDS:\n“Ride bold. Glow harder. Turn the vibe into something they can buy.”\n\nRULES: Keep it tied to the main prompt, smooth animation, no warped wheels, no messy text, no fake logos, no watermark.`;}
+function generateModifiedBox(){document.getElementById('modifiedOutput').textContent=`MODIFIED CLEAN PROMPT — ${currentTab}\n\nCreate a premium cinematic biker design using: ${selectedDetailsText().replace(/\n/g,'; ')}. Keep the composition clean, sellable, and product-ready for stickers, PNGs, DTF transfers, cup wraps, shirts, hoodies, flyers, posters, and promo mockups. Use glossy chrome, dramatic smoke, glowing motorcycle lighting, crisp details, realistic wheels, clean hands, readable text only when requested, no random logos, no watermark, no messy tiny text.`;}
+function sunoMoodProfile(){
+  const txt=(selectedDetailsText()+" "+currentTab).toLowerCase();
+  if(txt.includes('memorial') || txt.includes('tribute') || txt.includes('heaven') || txt.includes('angel') || txt.includes('in loving memory')){
+    return {
+      label:'Memorial Ride Anthem',
+      tempo:'medium driving tempo with emotional lift, not too rushed',
+      energy:'respectful, powerful, soulful, road-trip cinematic, faith-touched, and remembrance-focused',
+      hook:'honor, memory, glowing roads, chosen family, faith, courage, and riding forward with love',
+      chorus:'bold but heartfelt, chant-ready for a memorial ride, clean for social media, emotional without sounding sad-only',
+      structure:'soft engine-rumble intro, guitar build, emotional verse, lifted pre-chorus, big memorial chorus, final road-fade outro',
+      lyric:'Clean original lyrics about carrying a loved rider through every mile. Avoid real names unless typed by the user. No copyrighted names, no real club names, no brand logos.'
+    };
+  }
+  if(txt.includes('event') || txt.includes('flyer') || txt.includes('club') || txt.includes('bike night')){
+    return {
+      label:'Biker Event Promo Anthem',
+      tempo:'medium-fast driving rhythm with rally energy',
+      energy:'hype, loud, confident, crowd-ready, chrome-lit, and promo-friendly',
+      hook:'rolling up, lights glowing, engines talking, chosen family, and everybody meeting outside',
+      chorus:'chant-ready, easy to remember, perfect behind event flyers, reels, and biker club promo videos',
+      structure:'instant guitar hit, short verse, shouted hook, crowd chant chorus, engine-rumble ending',
+      lyric:'Clean promo lyrics with no real club names or copyrighted references unless the user typed custom text.'
+    };
+  }
+  if(txt.includes('couple') || txt.includes('ride or die') || txt.includes('love')){
+    return {
+      label:'Ride-or-Die Couple Anthem',
+      tempo:'mid-tempo highway groove with romantic grit',
+      energy:'loyal, grown, sexy without being explicit, cinematic, and road-bound',
+      hook:'ride or die loyalty, two bikes or one road, love through storms, chrome lights, and forever energy',
+      chorus:'emotional, bold, memorable, duet-friendly if vocals are selected',
+      structure:'moody intro, verse from the road, lifted chorus, guitar solo sparkle, final hook repeat',
+      lyric:'Keep it clean and original, focused on loyalty and partnership, not explicit content.'
+    };
+  }
+  if(txt.includes('baddie') || txt.includes('queen') || txt.includes('female') || txt.includes('chic')){
+    return {
+      label:'Biker Chic Boss Anthem',
+      tempo:'medium-fast confident bounce with glossy highway energy',
+      energy:'bold, feminine, luxury, fearless, chrome-glam, and main-character biker energy',
+      hook:'she rides loud, shines brighter, owns the road, turns heads, and makes the whole street glow',
+      chorus:'catchy, bossy, chant-ready, clean for Reels and TikTok product promos',
+      structure:'sparkly engine intro, attitude verse, pre-hook, big chorus, quick final tag',
+      lyric:'Clean original lyrics with confidence, money-energy, chrome, glow, and fearless riding.'
+    };
+  }
+  return {
+    label:'Glowrider Biker Anthem',
+    tempo:'medium-fast driving rhythm with road-trip energy',
+    energy:'powerful, confident, gritty, cinematic, chrome-heavy, and biker-club friendly',
+    hook:'freedom, loyalty, late-night roads, glowing bikes, courage, storms, and chosen family',
+    chorus:'bold, memorable, chant-ready, clean for social media, and strong behind promo videos',
+    structure:'engine-rumble intro, gritty verse, pre-chorus lift, big hook, cinematic outro',
+    lyric:'Clean original biker lyrics. Avoid copyrighted names, real club names, brand logos, or direct artist imitation.'
+  };
+}
+
+function fullSunoPromptBlock(label, lengthText){
+  const profile=sunoMoodProfile();
+  const genres=activeChips('genreChips').join(', ') || 'southern rock, country rock, hard rock, blues biker anthem, soulful highway rock';
+  const styles=activeChips('styleChips').join(', ') || 'Southern rock grit, Blues highway soul';
+  const vocals=activeChips('vocalChips').join(', ') || 'Vocal';
+  const theme=selectedDetailsText().replace(/\n/g,'; ');
+  const w=document.getElementById('weirdness')?.value || '35';
+  const si=document.getElementById('styleInfluence')?.value || '55';
+  const ai=document.getElementById('audioInfluence')?.value || '45';
+  return `${label} — ${currentTab}
+
+Create ${lengthText} based on this biker visual direction: ${theme}.
+
+GENRE BLEND:
+${genres}. Pull from southern rock, country rock, hard rock, blues biker anthem, soulful highway rock, and cinematic road-trip energy as needed. Selected style influences: ${styles}. Use them as vibe references only, not direct imitation.
+
+TEMPO + GROOVE:
+${profile.tempo}. The rhythm needs tire-on-asphalt motion, a confident engine pulse, and a hook that can sit under biker reels, promo videos, event flyers, memorial visuals, or product mockups.
+
+VOCAL DIRECTION:
+${vocals}. Use a grown, gritty, emotional, powerful vocal tone with confidence and soul. Add stacked backing vocals or chant layers on the chorus when it fits the scene. Keep the delivery clear, catchy, and memorable.
+
+INSTRUMENTATION:
+Gritty electric guitars, warm bass groove, heavy live drums, slide guitar accents, subtle engine-rumble percussion, cinematic risers, road-air ambience, and tasteful reverb. For emotional scenes, add soft organ/piano pads or choir-style backing layers. For hype scenes, add bigger drums, hand claps, crowd chants, and sharper guitar hits.
+
+MOOD + EMOTIONAL PACING:
+${profile.energy}. Start with atmosphere, build tension, hit a strong hook, then end with a clean cinematic finish that feels ready for a short-form video edit.
+
+HOOK IDEA:
+Build the main hook around ${profile.hook}. Make it short, repeatable, and easy to remember after one listen.
+
+CHORUS MOOD:
+${profile.chorus}. The chorus should sound bold enough for biker-club energy but polished enough for social media and product promotion.
+
+STRUCTURE:
+${profile.structure}.
+
+LYRICAL DIRECTION:
+${profile.lyric}
+
+SHORT LYRIC CONCEPT:
+Use simple, original lines about the road, lights, loyalty, courage, memory, faith, chrome, and riding forward. Keep every lyric clean, original, and under 1000 characters total.
+
+SUNO SETTINGS FEEL:
+Weirdness ${w}%, Style Influence ${si}%, Audio Influence ${ai}%. Keep the mix glossy, cinematic, punchy, and emotionally matched to the selected biker visual.`;
+}
+
+function generateSunoSuite(){
+  const profile=sunoMoodProfile();
+  const genres=activeChips('genreChips').join(', ') || 'southern rock, country rock, blues biker anthem';
+  const styles=activeChips('styleChips').join(', ') || 'Southern rock grit, Blues highway soul';
+  const vocals=activeChips('vocalChips').join(', ') || 'Vocal';
+  const w=document.getElementById('weirdness')?.value || '35';
+  const si=document.getElementById('styleInfluence')?.value || '55';
+  const ai=document.getElementById('audioInfluence')?.value || '45';
+  document.getElementById('sunoJingle').textContent = fullSunoPromptBlock('JINGLE SUNO PROMPT', 'an 8-12 second promo jingle') + `
+
+JINGLE LOCK:
+Open with one instant engine-rev or guitar-hit moment, then deliver one repeatable hook line. Keep it short, clean, catchy, and usable behind a product mockup or biker flyer video.`;
+  document.getElementById('suno30').textContent = fullSunoPromptBlock('30-SECOND SONG SUNO PROMPT', 'a 30-second short-form promo song') + `
+
+30-SECOND STRUCTURE LOCK:
+0-4s cinematic intro, 4-12s verse setup, 12-24s big chorus/hook, 24-30s final tag with engine rumble, guitar hit, or chant repeat.`;
+  document.getElementById('suno60').textContent = fullSunoPromptBlock('1-MINUTE SONG SUNO PROMPT', 'a 1-minute biker anthem') + `
+
+1-MINUTE STRUCTURE LOCK:
+0-8s intro atmosphere, 8-24s verse, 24-34s pre-chorus lift, 34-50s main chorus, 50-60s final hook/outro with road ambience and chrome-glow emotion.`;
+  document.getElementById('sunoSettings').textContent = `SUGGESTED SUNO SETTINGS — ${profile.label}
+
+Genres: ${genres}
+Style influences: ${styles}
+Vocal type: ${vocals}
+Weirdness: ${w}%
+Style Influence: ${si}%
+Audio Influence: ${ai}%
+Tempo: ${profile.tempo}
+Energy: ${profile.energy}
+Best use: biker promo videos, memorial ride reels, product mockups, sticker/PNG/DTF launch videos, event flyer promos, and YouTube Shorts.
+
+Do not use copyrighted artist names as imitation instructions. Treat all influence chips as mood/vibe references only.`;
+}
+
+function generateMarketingSuite(){const theme=selectedDetailsText().replace(/\n/g,'; '); const blocks={"Captions":`This biker design is built for creators who want bold graphics they can actually sell — stickers, PNGs, DTF, cup wraps, shirts, posters, flyers, and promo content. Theme: ${theme}.`,"Hashtags":"#BikerDesign #MotorcycleArt #DigitalProducts #StickerPack #PNGDesign #DTFTransfers #CupWrapDesign #BikerLife #AIArtPrompts #CreatorTools", "SEO Keywords":`biker prompt generator, motorcycle design prompt, glowing motorcycle art, biker sticker design, DTF biker design, biker PNG bundle, biker flyer template, motorcycle club art, ${currentTab}`, "Calls to Action":"Grab the generator, create the design, turn it into products, and stop letting your ideas sit there looking unemployed.", "Email Promo Copy":`Subject: Turn biker images into products that sell\n\nThis Glowrider concept helps you create premium biker images for stickers, PNGs, cup wraps, DTF transfers, shirts, flyers, posters, and promo mockups. Use the selected vibe: ${theme}. Click, create, list it, and promote it.`, "Pinterest Promo Copy":`Premium biker design idea for stickers, PNGs, DTF transfers, cup wraps, shirts, flyers, and digital products. Save this Glowrider concept for your next product drop.`, "TikTok Promo Copy":`POV: You stopped making random biker images and started turning them into sellable digital products. ${currentTab} generator = prompt, video, Suno, marketing, and mockup ideas in one place.`, "Facebook Promo Copy":`Creators, this is for the biker niche. Use this generator to create polished motorcycle designs and turn them into stickers, PNGs, cup wraps, DTF transfers, shirts, flyers, and promo content.`, "Instagram Promo Copy":`Biker graphics but make them premium, glowing, and product-ready. Use this generator for designs, videos, songs, captions, and promo copy.`, "YouTube Promo Copy":`In this video, I’m showing how to turn biker prompt ideas into digital products like stickers, PNGs, cup wraps, DTF transfers, shirts, event flyers, and promo content using the Glowrider Biker Prompt Generator.`, "Ad Copy":`Create premium biker images and turn them into products fast. Get prompt outputs for images, video scripts, Suno music, modified prompts, Custom GPT setup, and marketing content — all built for creators who want products that sell.`}; const grid=document.getElementById('marketingGrid'); grid.innerHTML=Object.entries(blocks).map(([k,v],i)=>`<div><h3>${k}</h3><button class="dark" onclick="copyBox('mkt${i}')">Copy ${k}</button><div class="mini-output" id="mkt${i}">${v}</div></div>`).join('');}
+function generateGPTSuite(){document.getElementById('gptInstructions').textContent=`You are a Custom GPT based on the Glowrider Biker Prompt Generator. Your job is to help users create premium biker image prompts, animated video scripts, Suno music prompts, modified prompts, marketing copy, product mockup prompts, and Custom GPT-ready outputs. Use the generator categories exactly: ${Object.keys(tabs).join(', ')}. Use selected options and custom fields only. Hide blank/None fields. Keep biker club identity, rider name, patch text, city/state, motto, and social handle exact when provided. Respect strict gender-lock logic for Biker Chic, Biker Dude, Biker Couple, and Biker Crew so women’s styling and men’s styling never cross over. Respect ethnicity/heritage selections and never default characters to white when no ethnicity is selected. Maintain glossy chrome, glowing motorcycle energy, cinematic lighting, clean composition, realistic wheels, clean hands, no fake logos, no watermark, and product-ready quality.`; document.getElementById('gptStarters').textContent=`1. Build me a biker portrait prompt using my selected options.\n2. Turn this biker image idea into a sticker pack and DTF prompt.\n3. Create an 8-second animated video script from my biker prompt.\n4. Give me marketing copy for selling this biker design bundle.`; document.getElementById('gptKnowledge').textContent=`Knowledge for this GPT: The generator creates biker-themed prompts across portraits, club flyers, custom bike ads, couple posters, female biker baddies, memorial ride posters, and event flyers. It includes custom identity fields, safe rider gender controls, ethnicity/heritage controls, strict women/men styling locks, tab-based prompt logic, image output, video strip, 8-second video script, Suno music controls, modified prompt cleanup, Custom GPT outputs, marketing suite, prompt history, randomization, and quality checking. Outputs should be concise, premium, sellable, and ready for AI tools.`;}
+function savePrompt(){const text=mainPromptText(); const h=document.getElementById('promptHistory'); const empty=h.querySelector('p'); if(empty) empty.remove(); const div=document.createElement('div'); div.className='history-item'; div.textContent=new Date().toLocaleString()+"\n\n"+text; h.prepend(div);}
+function qualityCheck(){const text=mainPromptText(); const checks=[['Has selected details',text.includes('SELECTED DETAILS')],['Has quality rules',text.includes('QUALITY RULES')],['Mentions no watermark',/no watermark/i.test(text)],['Protects motorcycle wheels',/wheel/i.test(text)],['Protects readable text',/readable|no messy tiny text/i.test(text)],['Includes custom identity when filled',identityLines()?text.includes('CUSTOM CLUB IDENTITY'):true]]; document.getElementById('qualityOutput').innerHTML=checks.map(c=>`${c[1]?'✅':'⚠️'} <span class="${c[1]?'quality-pass':'quality-warn'}">${c[0]}</span>`).join('\n');}
+
+
+
+const finishModes=["Coloring Page Mode"];
+let lastSoundAt=0;
+function buildToggleChips(id, arr){
+  const box=document.getElementById(id); if(!box) return;
+  box.innerHTML=arr.map(x=>`<span class="toggle-chip" onclick="this.classList.toggle('active'); generatePrompt();">${x}</span>`).join('');
+}
+function activeToggleText(id){return [...document.querySelectorAll('#'+id+' .toggle-chip.active')].map(x=>x.textContent.trim());}
+function syncWildLevel(){const el=document.getElementById('wildLevel'), out=document.getElementById('wildLevelVal'); if(el&&out) out.textContent=el.value+'%';}
+function merchModeRuleBlock(merch, finish){
+  return '';
+}
+
+
+function nextLevelPromptLines(){
+  const merch=[];
+  const finish=activeToggleText('finishModeChips');
+  const wild=document.getElementById('wildLevel')?.value || '35';
+  const lines=[];
+  const merchRules=merchModeRuleBlock(merch, finish);
+  if(merchRules) lines.push(merchRules);
+  if(finish.length) lines.push(`FINISH MODE: Apply ${finish.join(', ')} rules without breaking the biker concept.`);
+  if(finish.includes('Coloring Page Mode')) lines.push('COLORING PAGE LOCK: Convert the design into bold black-and-white line art only, clean outlines, no shading, no gradients, wide open coloring spaces, print-friendly composition.');
+  if(finish.includes('Lifestyle Mockup')) lines.push('LIFESTYLE MOCKUP LOCK: Show the finished biker design being worn, held, displayed, or used in a realistic sellable scene, not as a flat lonely poster.');
+  if(wild && Number(wild)>50) lines.push(`WILD / EXTREME MODE: Shock level ${wild}%. Add bolder chrome, stronger light trails, more dramatic biker attitude, higher contrast, and a more unforgettable scene while keeping it clean and usable.`);
+  return lines.length ? lines.join('\n\n')+'\n\n' : '';
+}
+function playBikerSound(){
+  const enabled=document.getElementById('bikerSound')?.checked;
+  if(!enabled) return;
+  const now=Date.now(); if(now-lastSoundAt<700) return; lastSoundAt=now;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const osc=ctx.createOscillator(); const gain=ctx.createGain();
+    osc.type='sawtooth'; osc.frequency.setValueAtTime(70,ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(150,ctx.currentTime+.18); osc.frequency.exponentialRampToValueAtTime(55,ctx.currentTime+.42);
+    gain.gain.setValueAtTime(.0001,ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.05); gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.45);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime+.48);
+  }catch(e){}
+}
+
+
+function generateThreeVariations(){
+  const base=selectedDetailsText();
+  const keep=`${identityLines()||'Keep the same rider/club identity if provided.'}${genderLockRules()}\n${ethnicityLockRules()}`;
+  const merch=nextLevelPromptLines();
+  const ideas=[
+    {hair:'fresh helmet-off hair detail or rugged grooming shift', glam:'new makeup/grooming/accessory package', scene:'rain-slick neon street with chrome reflections', camera:'low-angle hero shot', light:'royal-blue rim light with gold tire glow', pose:'power stance beside the bike'},
+    {hair:'alternate hairstyle/grooming with stronger silhouette', glam:'bolder jacket, shoes, and patch styling', scene:'luxury garage reveal with smoke and spotlight', camera:'wide cinematic full-body frame', light:'pink-purple neon haze with deep shadows', pose:'walking through smoke toward the bike'},
+    {hair:'third distinct hair/grooming direction', glam:'premium merch-ready outfit and accessories', scene:'open highway sunset with glowing bike trails', camera:'side profile motion angle', light:'gold sunset beams with chrome sparkle highlights', pose:'rider mounted and ready to roll'}
+  ];
+  document.getElementById('output').textContent=`3 MORE VARIATIONS — ${currentTab}\n\nBASE IDENTITY TO KEEP:\n${keep}\n\nCORE SELECTED DIRECTION:\n${base}\n\n${merch}VARIATION 1:\nCreate the same core biker identity, but change hair/grooming to ${ideas[0].hair}, styling to ${ideas[0].glam}, scene to ${ideas[0].scene}, camera to ${ideas[0].camera}, lighting to ${ideas[0].light}, and pose to ${ideas[0].pose}. Keep it glossy, premium, 8K-ready, clean hands, realistic wheels, no watermark.\n\nVARIATION 2:\nCreate the same core biker identity, but change hair/grooming to ${ideas[1].hair}, styling to ${ideas[1].glam}, scene to ${ideas[1].scene}, camera to ${ideas[1].camera}, lighting to ${ideas[1].light}, and pose to ${ideas[1].pose}. Keep it sellable for mockups, stickers, PNGs, DTF, shirts, and promo content.\n\nVARIATION 3:\nCreate the same core biker identity, but change hair/grooming to ${ideas[2].hair}, styling to ${ideas[2].glam}, scene to ${ideas[2].scene}, camera to ${ideas[2].camera}, lighting to ${ideas[2].light}, and pose to ${ideas[2].pose}. Keep typography readable if used and make the composition product-ready.`;
+}
+
+initTabs(); initPresets(); buildToggleChips("finishModeChips",finishModes); syncWildLevel(); renderControls(); buildChips("genreChips",genreOptions,["R&B","Hip-Hop"]); buildChips("styleChips",styleOptions,["Beyoncé-style confidence"]); buildChips("vocalChips",vocalOptions,["Vocal"]); syncSliders();
+</script>
+</body>
+</html>
